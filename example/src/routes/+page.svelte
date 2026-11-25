@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { isButtonPressed, isSupported as gamepadSupported } from "@joknoll/svelte-attach/gamepad";
   import { haptic, patterns } from "@joknoll/svelte-attach/haptic";
   import { hotkey, pressed } from "@joknoll/svelte-attach/key";
   import { sound } from "@joknoll/svelte-attach/sound";
@@ -9,6 +8,7 @@
   import Pulses from "#lib/Pulses.svelte";
   import click from "#lib/assets/click.opus";
   import logo from "#lib/assets/favicon.svg";
+  import { held } from "#lib/gamepad.svelte.ts";
   import { hint } from "#lib/hydrated.svelte.ts";
   import { resolve } from "$app/paths";
 
@@ -52,16 +52,6 @@ ${"</"}script>
   let saved = $state(0);
 
   let buzzRun = $state(0);
-  let gamepadHeld = $state(false);
-
-  $effect(() => {
-    if (!gamepadSupported()) return;
-    let frame = requestAnimationFrame(function poll() {
-      gamepadHeld = isButtonPressed("A");
-      frame = requestAnimationFrame(poll);
-    });
-    return () => cancelAnimationFrame(frame);
-  });
 </script>
 
 <svelte:head>
@@ -96,7 +86,7 @@ ${"</"}script>
 {/snippet}
 
 {#snippet gamepadPreview()}
-  Press <PadButton name="A" held={gamepadHeld} />
+  Press <PadButton name="A" held={held("A")} />
 {/snippet}
 
 <Install />
