@@ -30,7 +30,8 @@
     let frame = requestAnimationFrame(function poll() {
       connected = navigator.getGamepads().some(Boolean);
       const next: Partial<Record<ButtonName, boolean>> = {};
-      for (const { buttons } of groups) for (const name of buttons) next[name] = isButtonPressed(name);
+      for (const { buttons } of groups)
+        for (const name of buttons) next[name] = isButtonPressed(name);
       held = next;
       frame = requestAnimationFrame(poll);
     });
@@ -81,7 +82,8 @@
           {#each group.buttons as name (name)}
             <div>
               <PadButton {name} held={held[name]} />
-              <code>{name}</code>
+              <!-- PadButton already names the button for screen readers. -->
+              <code aria-hidden="true">{name}</code>
             </div>
           {/each}
         </dd>
@@ -97,7 +99,8 @@
   <Example code={`<button {@attach gamepadButton("${action.button}")}>${action.label}</button>`}>
     {#each actions as item (item.button)}
       <button {@attach gamepadButton(item.button)} onclick={() => activate(item)}>
-        {item.label} <PadButton name={item.button} />
+        {item.label}
+        <PadButton name={item.button} />
       </button>
     {/each}
     <output>{count ? `${action.done} ×${count}` : ""}</output>

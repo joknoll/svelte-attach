@@ -21,8 +21,16 @@
   let clickIndex = $state(0);
 
   const hovers = [
-    { src: "cheering", options: ['on: "mouseenter"', 'stopOn: "mouseleave"', "volume: 0.2"], label: "Hover" },
-    { src: "click", options: ['on: "mouseenter"', 'stopOn: "mouseleave"', "loop: true"], label: "Hover loop" },
+    {
+      src: "cheering",
+      options: ['on: "mouseenter"', 'stopOn: "mouseleave"', "volume: 0.2"],
+      label: "Hover",
+    },
+    {
+      src: "click",
+      options: ['on: "mouseenter"', 'stopOn: "mouseleave"', "loop: true"],
+      label: "Hover loop",
+    },
   ];
   let hoverIndex = $state(0);
 
@@ -41,7 +49,9 @@
 {/if}
 
 <Section title="Play on click">
-  <Example code={`<button {@attach ${clicks[clickIndex].code}}>${clicks[clickIndex].label}</button>`}>
+  <Example
+    code={`<button {@attach ${clicks[clickIndex].code}}>${clicks[clickIndex].label}</button>`}
+  >
     <button {@attach sound(click)} onclick={() => (clickIndex = 0)}>
       {clicks[0].label}
     </button>

@@ -17,21 +17,25 @@
       href: "/key",
       title: "Keyboard",
       blurb: "Shortcuts, held states, and shortcut hints.",
+      preview: keyPreview,
     },
     {
       href: "/sound",
       title: "Sound",
       blurb: "Event-driven and manual playback.",
+      preview: soundPreview,
     },
     {
       href: "/haptic",
       title: "Vibration",
       blurb: "Vibration presets and custom patterns.",
+      preview: hapticPreview,
     },
     {
       href: "/gamepad",
       title: "Gamepad",
       blurb: "Button activation and state.",
+      preview: gamepadPreview,
     },
   ] as const;
 
@@ -68,13 +72,34 @@ ${"</"}script>
 
 <header>
   <img data-slot="logo" src={logo} alt="" width="107" height="128" />
-  <h1 data-slot="heading"><span>@joknoll/</span><span>svelte-attach</span></h1>
+  <h1 data-slot="heading">
+    <a href="https://npmx.dev/package/@joknoll/svelte-attach"
+      ><span>@joknoll/</span><span>svelte-attach</span></a
+    >
+  </h1>
   <!-- SYNC(README.md): the description, with a link added. -->
   <p data-slot="lead">
     Svelte <a href="https://svelte.dev/docs/svelte/@attach">attachments</a> to add keyboard shortcuts,
     sound effects, vibration, and gamepad controls to Svelte 5 components.
   </p>
 </header>
+
+{#snippet keyPreview()}
+  Hold <kbd {@attach pressed("shift")}>Shift</kbd>
+{/snippet}
+
+{#snippet soundPreview()}
+  <button {@attach sound(click)}>Click</button>
+{/snippet}
+
+{#snippet hapticPreview()}
+  <button {@attach haptic("success")} onclick={() => buzzRun++}>Success</button>
+  <Pulses pattern={patterns.success} run={buzzRun} />
+{/snippet}
+
+{#snippet gamepadPreview()}
+  Press <PadButton name="A" held={gamepadHeld} />
+{/snippet}
 
 <Install />
 
@@ -90,18 +115,7 @@ ${"</"}script>
     <li>
       <h2><a href={resolve(demo.href)}>{demo.title}</a></h2>
       <p>{demo.blurb}</p>
-      <div data-slot="try">
-        {#if demo.href === "/key"}
-          Hold <kbd {@attach pressed("shift")}>Shift</kbd>
-        {:else if demo.href === "/sound"}
-          <button {@attach sound(click)}>Click</button>
-        {:else if demo.href === "/haptic"}
-          <button {@attach haptic("success")} onclick={() => buzzRun++}>Success</button>
-          <Pulses pattern={patterns.success} run={buzzRun} />
-        {:else}
-          Press <PadButton name="A" held={gamepadHeld} />
-        {/if}
-      </div>
+      <div data-slot="try">{@render demo.preview()}</div>
     </li>
   {/each}
 </ul>
@@ -137,6 +151,22 @@ ${"</"}script>
       font-weight: 400;
       color: var(--color-text-muted);
     }
+
+    /* NOTE: the header's brand on sub pages; it shares this snapshot and grows into place. */
+    & span:last-child {
+      view-transition-name: brand;
+    }
+
+    /* The title links to the package page but keeps the heading's colours. */
+    & a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* NOTE: a link's underline skips inline-block children, so each span draws its own. */
+    & a:hover span {
+      text-decoration: underline;
+    }
   }
 
   [data-slot="lead"] {
@@ -146,7 +176,8 @@ ${"</"}script>
 
   ul {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    /* WHY: min() lets a card shrink below 16rem when large text makes that wider than the page. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: var(--space-s);
     padding: 0;
     margin: 0;
