@@ -178,6 +178,9 @@
     <a href="https://github.com/joknoll/svelte-attach/blob/main/LICENSE">MIT License</a> © 2026 Johannes
     Knoll
   </p>
+  <p data-slot="dependencies">
+    <a href={`${resolve("/")}licenses.md`} data-sveltekit-reload> Dependency licenses </a>
+  </p>
   <!-- SYNC(lib/assets/CREDITS.md): the sound sources. -->
   <p data-slot="credits">
     <a href="https://github.com/joknoll/svelte-attach/blob/main/example/src/lib/assets/CREDITS.md"
@@ -363,8 +366,8 @@
     display: grid;
     grid-area: footer;
     grid-template-areas:
-      "license built"
-      "credits credits";
+      "license dependencies"
+      "credits built";
     grid-template-columns: 1fr auto;
     gap: var(--space-3xs) var(--space-s);
     padding-block-start: var(--space-s);
@@ -379,16 +382,21 @@
       grid-area: license;
     }
 
+    & [data-slot="dependencies"] {
+      grid-area: dependencies;
+    }
+
     & [data-slot="credits"] {
       grid-area: credits;
     }
 
     & [data-slot="built"] {
       grid-area: built;
+      justify-self: end;
     }
 
     @media (width < 32rem) {
-      grid-template-areas: "license" "credits" "built";
+      grid-template-areas: "license" "dependencies" "credits" "built";
       grid-template-columns: 1fr;
     }
 
