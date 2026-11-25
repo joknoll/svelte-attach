@@ -39,7 +39,9 @@ function inIgnoreZone(event: KeyboardEvent): boolean {
 }
 
 function handleKeydown(event: KeyboardEvent): void {
-  if (event.isComposing || event.key === "Dead") return;
+  // A dead key starts an accented character. With Option held on Apple layouts it is a
+  // shortcut instead, and `matches` identifies it by its physical key.
+  if (event.isComposing || (event.key === "Dead" && !event.altKey)) return;
   const ignoreZone = inIgnoreZone(event);
   const eligible = (reg: Registration): boolean => {
     if (reg.ignoreRepeat && event.repeat) return false;
