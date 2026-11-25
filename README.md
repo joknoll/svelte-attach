@@ -58,7 +58,7 @@ How keys match across keyboard layouts:
 
 `formatHint(keys)` formats shortcuts for display: `mod+s` becomes `⌘ S` on Apple devices and `Ctrl + S` elsewhere. On the server it renders the non-Apple form.
 
-Hotkeys ignore repeated keys, IME composition, focused form fields and editable elements, disabled elements, and elements inside an inert subtree. `data-keyshortcuts-ignore` on a container suppresses hotkeys while focus is inside it.
+Hotkeys ignore repeated keys, IME composition, disabled elements, and elements inside an inert subtree. They also ignore keys typed into focused text fields, selects, radio buttons, range sliders and editable elements, including those inside a shadow root. Checkboxes and buttons do not block them. `data-keyshortcuts-ignore` on a container suppresses hotkeys while focus is inside it.
 
 ## Sound
 

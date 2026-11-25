@@ -21,7 +21,10 @@ export interface HotkeyOptions<E extends HTMLElement = HTMLElement> {
   /** Defaults to true. */
   preventDefault?: boolean;
   stopPropagation?: boolean;
-  /** Defaults to true: shortcuts are ignored while an input, select, textarea or editable element has focus. */
+  /**
+   * Defaults to true: shortcuts are ignored while a text field, select, radio, range or editable
+   * element has focus. Checkboxes and buttons do not block them.
+   */
   ignoreInputs?: boolean;
   /** Defaults to true. */
   ignoreRepeat?: boolean;

@@ -126,10 +126,10 @@ describe("pressed", () => {
 });
 
 describe("matching across layouts", () => {
-  function fires(keys: string, init: KeyboardEventInit): boolean {
+  function fires(keys: string, init: KeyboardEventInit, target: EventTarget = window): boolean {
     const onTrigger = vi.fn();
     const off = hotkey(keys, { onTrigger })(button());
-    press(init);
+    target.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, composed: true, ...init }));
     off?.();
     return onTrigger.mock.calls.length > 0;
   }
@@ -170,6 +170,20 @@ describe("matching across layouts", () => {
     expect(fires("@", { key: "@", code: "KeyQ", altKey: true })).toBe(false);
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Macintosh");
     expect(fires("@", { key: "@", code: "KeyL", altKey: true })).toBe(true);
+  });
+
+  it("only lets text-entry controls block hotkeys", () => {
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    const text = document.createElement("input");
+    const host = document.createElement("div");
+    const shadowInput = document.createElement("input");
+    host.attachShadow({ mode: "open" }).append(shadowInput);
+    document.body.append(checkbox, text, host);
+
+    expect(fires("k", { key: "k", code: "KeyK" }, checkbox)).toBe(true);
+    expect(fires("k", { key: "k", code: "KeyK" }, text)).toBe(false);
+    expect(fires("k", { key: "k", code: "KeyK" }, shadowInput)).toBe(false);
   });
 
   it("releases held state by physical key when Shift is released first", () => {
