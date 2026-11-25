@@ -8,12 +8,16 @@
   import favicon from "#lib/assets/favicon.svg";
   import disableSound from "#lib/assets/sounds/disable-sound.opus";
   import enableSound from "#lib/assets/sounds/enable-sound.opus";
+  import { markHydrated } from "#lib/hydrated.svelte.ts";
   import { onNavigate } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import type { LayoutProps } from "./$types";
 
   let { children }: LayoutProps = $props();
+
+  // Lets pages swap prerendered fallbacks for browser-only values.
+  $effect(markHydrated);
 
   const links = [
     { href: "/key", label: "Keyboard" },

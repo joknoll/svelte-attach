@@ -8,11 +8,10 @@
   import cheering from "#lib/assets/kids-cheering.opus";
   import switchOn from "#lib/assets/sounds/switch-on.opus";
   import switchOff from "#lib/assets/sounds/switch-off.opus";
+  import { hydrated } from "#lib/hydrated.svelte.ts";
 
-  let supported = $state(true);
-  $effect(() => {
-    supported = isSupported();
-  });
+  // Assumed while prerendering, so supporting browsers don't flash the notice.
+  const supported = $derived(!hydrated() || isSupported());
 
   const clicks = [
     { code: "sound(click)", label: "Click" },

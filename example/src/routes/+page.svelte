@@ -1,7 +1,7 @@
 <script lang="ts">
   import { isButtonPressed, isSupported as gamepadSupported } from "@joknoll/svelte-attach/gamepad";
   import { haptic, patterns } from "@joknoll/svelte-attach/haptic";
-  import { formatHint, hotkey, pressed } from "@joknoll/svelte-attach/key";
+  import { hotkey, pressed } from "@joknoll/svelte-attach/key";
   import { sound } from "@joknoll/svelte-attach/sound";
   import Example from "#lib/Example.svelte";
   import Install from "#lib/Install.svelte";
@@ -9,6 +9,7 @@
   import Pulses from "#lib/Pulses.svelte";
   import click from "#lib/assets/click.opus";
   import logo from "#lib/assets/favicon.svg";
+  import { hint } from "#lib/hydrated.svelte.ts";
   import { resolve } from "$app/paths";
 
   const demos = [
@@ -48,15 +49,12 @@ ${"</"}script>
 
 <button {@attach hotkey("mod+s")} {@attach sound(click)}>Save</button>`;
 
-  let saveHint = $state(formatHint("mod+s"));
   let saved = $state(0);
 
   let buzzRun = $state(0);
   let gamepadHeld = $state(false);
 
   $effect(() => {
-    // Refresh the prerendered Ctrl label after hydration.
-    saveHint = formatHint("mod+s");
     if (!gamepadSupported()) return;
     let frame = requestAnimationFrame(function poll() {
       gamepadHeld = isButtonPressed("A");
@@ -105,7 +103,7 @@ ${"</"}script>
 
 <Example code={usage}>
   <button {@attach hotkey("mod+s")} {@attach sound(click)} onclick={() => saved++}>
-    Save <kbd>{saveHint}</kbd>
+    Save <kbd>{hint("mod+s")}</kbd>
   </button>
   <output>{saved ? `Saved ×${saved}` : ""}</output>
 </Example>

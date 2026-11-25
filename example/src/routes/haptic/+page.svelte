@@ -12,11 +12,10 @@
   import PageHeader from "#lib/PageHeader.svelte";
   import Pulses from "#lib/Pulses.svelte";
   import Section from "#lib/Section.svelte";
+  import { hydrated } from "#lib/hydrated.svelte.ts";
 
-  let supported = $state(true);
-  $effect(() => {
-    supported = isSupported();
-  });
+  // Assumed while prerendering, so supporting browsers don't flash the notice.
+  const supported = $derived(!hydrated() || isSupported());
 
   const total = (pattern: readonly number[]) => pattern.reduce((sum, ms) => sum + ms, 0);
 
