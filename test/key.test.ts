@@ -75,6 +75,16 @@ describe("hotkey", () => {
     off?.();
   });
 
+  it("shows a punctuation key without Shift and takes custom labels", () => {
+    const labels = { ctrl: "Strg", shift: "Umschalt", space: "Leertaste" };
+    expect(formatHint(["shift+?", "shift+1", "shift+r"])).toBe("? / Shift + 1 / Shift + R");
+    expect(formatHint(["mod+enter", "shift+r", "ctrl+space"], { labels })).toBe(
+      "Strg + Enter / Umschalt + R / Strg + Leertaste",
+    );
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Macintosh");
+    expect(formatHint(["mod+enter", "shift+space"], { labels })).toBe("⌘ Enter / ⇧ Leertaste");
+  });
+
   it("rejects malformed shortcuts at compile time and at runtime", () => {
     // @ts-expect-error unknown key name
     expect(() => hotkey("ctrl+esacpe")).toThrow('Unknown key "esacpe"');

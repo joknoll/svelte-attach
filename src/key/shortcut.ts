@@ -58,6 +58,7 @@ const MODIFIER_ORDER: readonly Modifier[] = ["ctrl", "shift", "alt", "meta"];
 const FUNCTION_KEY = /^f([1-9]|1[0-2])$/;
 
 type NamedKey = Exclude<keyof typeof NAMED_KEYS, " " | "+"> | keyof typeof KEY_ALIASES;
+type LabelledKey = Exclude<keyof typeof NAMED_KEYS, " " | "+"> | "space" | "plus";
 type FunctionKey = `f${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12}`;
 type IsCharacter<S extends string> = S extends `${infer First}${infer Rest}`
   ? Rest extends ""
@@ -173,6 +174,11 @@ function keyName(key: string, field: "aria" | "label"): string {
   return key.toUpperCase();
 }
 
+// Shift is part of typing a punctuation character, so the character alone names the shortcut.
+function isPunctuation(key: string): boolean {
+  return /^[^\p{L}\p{N}\s]$/u.test(key);
+}
+
 export function formatAria(shortcuts: readonly ParsedShortcut[]): string {
   return shortcuts
     .map((shortcut) => {
@@ -185,20 +191,36 @@ export function formatAria(shortcuts: readonly ParsedShortcut[]): string {
     .join(" ");
 }
 
+export interface HintOptions {
+  /**
+   * Names to show instead of the English defaults, such as `{ ctrl: "Strg", shift: "Umschalt" }`.
+   * Modifier names apply off Apple devices, which show symbols; key names apply everywhere.
+   */
+  labels?: Partial<Record<Modifier | LabelledKey, string>>;
+}
+
 /**
  * Displays `mod+s` as `⌘ S` on Apple devices and `Ctrl + S` elsewhere, and joins alternatives
- * with ` / `. Throws a `TypeError` for a malformed shortcut.
+ * with ` / `. A punctuation key such as `shift+?` shows as `?`. Throws a `TypeError` for a
+ * malformed shortcut.
  */
 export function formatHint<const S extends string>(
   keys: Shortcut<S> | readonly Shortcut<S>[],
+  options: HintOptions = {},
 ): string {
+  const { labels = {} } = options;
   const mac = isMac();
+  const label = (name: string, fallback: string): string =>
+    (own(labels, name) ? labels[name] : undefined) ?? fallback;
   return parseShortcuts(keys)
     .map((shortcut) => {
-      const parts = MODIFIER_ORDER.filter((mod) => shortcut[mod]).map(
-        (mod) => MODIFIER_LABELS[mod][mac ? "mac" : "other"],
-      );
-      if (!isModifierKey(shortcut.key)) parts.push(keyName(shortcut.key, "label"));
+      const parts = MODIFIER_ORDER.filter(
+        (mod) => shortcut[mod] && !(mod === "shift" && isPunctuation(shortcut.key)),
+      ).map((mod) => (mac ? MODIFIER_LABELS[mod].mac : label(mod, MODIFIER_LABELS[mod].other)));
+      if (!isModifierKey(shortcut.key)) {
+        const name = shortcut.key === " " ? "space" : shortcut.key === "+" ? "plus" : shortcut.key;
+        parts.push(label(name, keyName(shortcut.key, "label")));
+      }
       return parts.join(mac ? " " : " + ");
     })
     .join(" / ");
