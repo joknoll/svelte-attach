@@ -1,6 +1,6 @@
 {
   "name": "@joknoll/svelte-attach",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Svelte 5 attachments for keyboard shortcuts, sound effects, vibration feedback, and gamepad controls.",
   "keywords": [
     "attachment",
