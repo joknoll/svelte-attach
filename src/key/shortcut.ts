@@ -173,6 +173,11 @@ function keyName(key: string, field: "aria" | "label"): string {
   return key.toUpperCase();
 }
 
+// Shift is part of typing a punctuation character, so the character alone names the shortcut.
+function isPunctuation(key: string): boolean {
+  return /^[^\p{L}\p{N}\s]$/u.test(key);
+}
+
 export function formatAria(shortcuts: readonly ParsedShortcut[]): string {
   return shortcuts
     .map((shortcut) => {
@@ -187,7 +192,8 @@ export function formatAria(shortcuts: readonly ParsedShortcut[]): string {
 
 /**
  * Displays `mod+s` as `⌘ S` on Apple devices and `Ctrl + S` elsewhere, and joins alternatives
- * with ` / `. Throws a `TypeError` for a malformed shortcut.
+ * with ` / `. A punctuation key such as `shift+?` shows as `?`. Throws a `TypeError` for a
+ * malformed shortcut.
  */
 export function formatHint<const S extends string>(
   keys: Shortcut<S> | readonly Shortcut<S>[],
@@ -195,9 +201,9 @@ export function formatHint<const S extends string>(
   const mac = isMac();
   return parseShortcuts(keys)
     .map((shortcut) => {
-      const parts = MODIFIER_ORDER.filter((mod) => shortcut[mod]).map(
-        (mod) => MODIFIER_LABELS[mod][mac ? "mac" : "other"],
-      );
+      const parts = MODIFIER_ORDER.filter(
+        (mod) => shortcut[mod] && !(mod === "shift" && isPunctuation(shortcut.key)),
+      ).map((mod) => MODIFIER_LABELS[mod][mac ? "mac" : "other"]);
       if (!isModifierKey(shortcut.key)) parts.push(keyName(shortcut.key, "label"));
       return parts.join(mac ? " " : " + ");
     })

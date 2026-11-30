@@ -75,6 +75,10 @@ describe("hotkey", () => {
     off?.();
   });
 
+  it("shows a punctuation key without Shift", () => {
+    expect(formatHint(["shift+?", "shift+1", "shift+r"])).toBe("? / Shift + 1 / Shift + R");
+  });
+
   it("rejects malformed shortcuts at compile time and at runtime", () => {
     // @ts-expect-error unknown key name
     expect(() => hotkey("ctrl+esacpe")).toThrow('Unknown key "esacpe"');

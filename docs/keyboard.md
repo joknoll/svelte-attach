@@ -54,7 +54,7 @@ Adds a class while the shortcut is held without triggering a click. Use a lone m
 function formatHint<const S extends string>(keys: Shortcut<S> | readonly Shortcut<S>[]): string;
 ```
 
-Returns a display label for one or more [shortcuts](#keys). `"mod+k"` becomes `⌘ K` on Apple devices or `Ctrl + K` elsewhere, including on the server. Alternatives are joined with `/`.
+Returns a display label for one or more [shortcuts](#keys). `"mod+k"` becomes `⌘ K` on Apple devices or `Ctrl + K` elsewhere, including on the server. Alternatives are joined with `/`. A punctuation key shows without Shift, since Shift is part of typing it: `"shift+?"` becomes `?`.
 
 ### Keys
 
