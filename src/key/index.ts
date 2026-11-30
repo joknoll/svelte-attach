@@ -11,7 +11,7 @@ import {
 } from "./shortcut.ts";
 
 export { formatHint } from "./shortcut.ts";
-export type { Shortcut } from "./shortcut.ts";
+export type { HintOptions, Shortcut } from "./shortcut.ts";
 
 export interface HotkeyOptions<E extends HTMLElement = HTMLElement> {
   /** Replaces the default `element.click()`. */
