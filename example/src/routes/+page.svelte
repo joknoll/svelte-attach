@@ -56,7 +56,8 @@ ${"</"}script>
   let buzzRun = $state(0);
 </script>
 
-<Seo description="Svelte 5 attachments for keyboard shortcuts, sound effects, vibration, and gamepad controls. Try each one in the interactive demos." />
+<!-- SYNC(data-slot="lead"): the lead below, without its link. -->
+<Seo description="Svelte attachments to add keyboard shortcuts, sound effects, vibration, and gamepad controls to Svelte 5 components." />
 
 <header>
   <img data-slot="logo" src={logo} alt="" width="107" height="128" />
