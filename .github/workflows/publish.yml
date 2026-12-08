@@ -1,12 +1,12 @@
 name: Publish to npm
 
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*"]
 
-# id-token lets npm verify the publish through its trusted publisher link to this workflow; no token secret is needed.
+# contents creates the GitHub release; id-token lets npm verify the publish through its trusted publisher link to this workflow, so no token secret is needed.
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 jobs:
@@ -17,6 +17,12 @@ jobs:
       - uses: voidzero-dev/setup-vp@v1.22.0
         with:
           cache: true
+      # pnpm publishes the package.json version whatever the tag says, so stop if they disagree.
+      - name: Check tag matches package.json version
+        run: test "${GITHUB_REF_NAME#v}" = "$(jq -r .version package.json)"
       # vp pm forwards to pnpm (npm itself is rejected by devEngines). prepublishOnly builds dist/ first.
-      # A release checks out a tag, not a branch, so pnpm's branch check has to be skipped.
+      # A tag push checks out a tag, not a branch, so pnpm's branch check has to be skipped.
       - run: vp pm publish --no-git-checks
+      - run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
