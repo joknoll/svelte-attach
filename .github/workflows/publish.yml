@@ -1,0 +1,22 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+
+# id-token lets npm verify the publish through its trusted publisher link to this workflow; no token secret is needed.
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          cache: true
+      # vp pm forwards to pnpm (npm itself is rejected by devEngines). prepublishOnly builds dist/ first.
+      # A release checks out a tag, not a branch, so pnpm's branch check has to be skipped.
+      - run: vp pm publish --no-git-checks
